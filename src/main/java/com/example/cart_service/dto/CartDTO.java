@@ -10,7 +10,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CartDTO {
-    private Long id;
     private Long productId;
-    private int quantity;
+    private Integer quantity;
 }

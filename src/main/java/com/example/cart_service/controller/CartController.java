@@ -13,36 +13,37 @@ import java.util.List;
 
 @RestController
 public class CartController extends AbstractController {
-    @Autowired
-    private CartService cartService;
+
+    private static final String USER = "X-User-Id";
+    private final CartService cartService;
+
+    public CartController(CartService cartService) { this.cartService = cartService; }
 
     @GetMapping
-    public ResponseEntity<List<CartDTO>> getAllCarts() {
-        List<CartDTO> carts = cartService.getAllCarts();
-        return successResponse(carts, HttpStatus.OK);
+    public ResponseEntity<List<CartDTO>> getCart(@RequestHeader(USER) String userId) {
+        return successResponse(cartService.getCart(userId), HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<CartDTO> getCartById(@PathVariable Long id) {
-        CartDTO cart = cartService.getCartById(id);
-        return successResponse(cart, HttpStatus.OK);
+    @PostMapping("/items")
+    public ResponseEntity<CartDTO> addItem(@RequestHeader(USER) String userId, @RequestBody CartDTO body) {
+        return successResponse(cartService.addItem(userId, body.getProductId(), body.getQuantity()), HttpStatus.OK);
     }
 
-    @PostMapping
-    public ResponseEntity<CartDTO> createCart(@RequestBody CartDTO cartDTO) {
-        CartDTO createdCart = cartService.createCart(cartDTO);
-        return createdResponse(createdCart);
+    @PutMapping("/items/{productId}")
+    public ResponseEntity<CartDTO> setQuantity(@RequestHeader(USER) String userId,
+                                               @PathVariable Long productId, @RequestBody CartDTO body) {
+        return successResponse(cartService.setQuantity(userId, productId, body.getQuantity()), HttpStatus.OK);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<CartDTO> updateCart(@PathVariable Long id, @RequestBody CartDTO cartDTO) {
-        CartDTO updatedCart = cartService.updateCart(id, cartDTO);
-        return successResponse(updatedCart, HttpStatus.OK);
+    @DeleteMapping("/items/{productId}")
+    public ResponseEntity<Void> removeItem(@RequestHeader(USER) String userId, @PathVariable Long productId) {
+        cartService.removeItem(userId, productId);
+        return noContentResponse();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCart(@PathVariable Long id) {
-        cartService.deleteCart(id);
+    @DeleteMapping
+    public ResponseEntity<Void> clear(@RequestHeader(USER) String userId) {
+        cartService.clear(userId);
         return noContentResponse();
     }
 }
